@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تتبع مباشر - Mwasalat EX</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+direction:rtl;
+background:linear-gradient(135deg,#141e30,#243b55);
+color:white;
+}
+
+.container{
+padding:20px;
+max-width:1200px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+}
+
+.transport-select{
+display:flex;
+justify-content:center;
+gap:15px;
+margin-bottom:20px;
+flex-wrap:wrap;
+}
+
+.transport-btn{
+background:rgba(255,255,255,0.1);
+padding:15px 20px;
+border-radius:12px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.transport-btn i{
+margin-left:8px;
+}
+
+.transport-btn.active{
+background:#00c6ff;
+color:black;
+transform:scale(1.05);
+}
+
+#map{
+height:500px;
+border-radius:20px;
+overflow:hidden;
+}
+
+.info-panel{
+margin-top:20px;
+background:rgba(255,255,255,0.1);
+padding:20px;
+border-radius:15px;
+display:flex;
+justify-content:space-between;
+flex-wrap:wrap;
+}
+
+.info-box{
+margin:10px;
+}
+
+.big{
+font-size:22px;
+color:#00ffcc;
+}
+
+@media(max-width:768px){
+#map{
+height:350px;
+}
+.info-panel{
+flex-direction:column;
+align-items:center;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>📍 التتبع المباشر</h1>
+
+<div class="transport-select">
+<div class="transport-btn active" onclick="selectTransport(this,'مترو')">
+<i class="fa-solid fa-train-subway"></i> مترو
+</div>
+
+<div class="transport-btn" onclick="selectTransport(this,'باص')">
+<i class="fa-solid fa-bus"></i> باص
+</div>
+
+<div class="transport-btn" onclick="selectTransport(this,'قطار سريع')">
+<i class="fa-solid fa-train"></i> قطار سريع
+</div>
+
+<div class="transport-btn" onclick="selectTransport(this,'مونوريل')">
+<i class="fa-solid fa-road"></i> مونوريل
+</div>
+</div>
+
+<div id="map"></div>
+
+<div class="info-panel">
+<div class="info-box">
+الوسيلة الحالية:
+<div class="big" id="currentTransport">مترو</div>
+</div>
+
+<div class="info-box">
+السرعة:
+<div class="big" id="speed">60 كم/س</div>
+</div>
+
+<div class="info-box">
+وقت الوصول المتوقع:
+<div class="big" id="eta">15 دقيقة</div>
+</div>
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+let currentTransport = "مترو";
+
+function selectTransport(element,type){
+document.querySelectorAll(".transport-btn").forEach(b=>b.classList.remove("active"));
+element.classList.add("active");
+currentTransport = type;
+document.getElementById("currentTransport").innerText = type;
+}
+
+// إنشاء الخريطة (القاهرة)
+var map = L.map('map').setView([30.0444, 31.2357], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19,
+}).addTo(map);
+
+let lat = 30.0444;
+let lng = 31.2357;
+
+var marker = L.marker([lat,lng]).addTo(map);
+
+function moveVehicle(){
+lat += (Math.random() - 0.5) * 0.01;
+lng += (Math.random() - 0.5) * 0.01;
+
+marker.setLatLng([lat,lng]);
+map.panTo([lat,lng]);
+
+// تحديث بيانات وهمية
+let speed = Math.floor(Math.random()*40)+40;
+let eta = Math.floor(Math.random()*20)+5;
+
+document.getElementById("speed").innerText = speed + " كم/س";
+document.getElementById("eta").innerText = eta + " دقيقة";
+}
+
+// تحديث كل 5 ثواني
+setInterval(moveVehicle,5000);
+</script>
+
+</body>
+</html>

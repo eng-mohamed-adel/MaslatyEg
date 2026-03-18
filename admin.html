@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Admin Panel</title>
+
+<style>
+
+body{
+
+font-family:system-ui;
+padding:40px;
+
+}
+
+input,button{
+
+padding:10px;
+margin:10px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Admin Control</h1>
+
+<h3>Send Alert</h3>
+
+<input id="msg">
+
+<button onclick="send()">Send</button>
+
+<script>
+
+function send(){
+
+localStorage.setItem("alert",
+document.getElementById("msg").value)
+
+alert("Alert Sent")
+
+}
+
+</script>
+
+</body>
+
+</html>

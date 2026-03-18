@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أخبار المواصلات في مصر</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  direction:rtl;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:#eee;
+}
+
+/* HEADER */
+header{
+  text-align:center;
+  padding:25px;
+  background:#111;
+  border-bottom:2px solid #ffd700;
+  position:relative;
+}
+
+/* أزرار ثابتة فوق على اليمين */
+.fixed-buttons{
+  position:fixed;
+  top:20px;
+  right:20px;
+  display:flex;
+  gap:10px;
+  z-index:1000;
+}
+
+.fixed-buttons button{
+  padding:8px 15px;
+  border:none;
+  border-radius:6px;
+  background:#ffd700;
+  color:black;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* إشعارات حية */
+.notify{
+  position:fixed;
+  top:70px;
+  right:20px;
+  background:#ff3b30;
+  color:white;
+  padding:15px 20px;
+  border-radius:8px;
+  font-weight:bold;
+  display:none;
+  box-shadow:0 4px 15px rgba(0,0,0,0.4);
+  z-index:1000;
+}
+
+/* BREAKING */
+.breaking{
+  background:#ffd700;
+  color:black;
+  padding:10px;
+  overflow:hidden;
+  white-space:nowrap;
+  font-weight:bold;
+}
+
+.breaking span{
+  display:inline-block;
+  padding-left:100%;
+  animation:move 15s linear infinite;
+}
+
+@keyframes move{
+  from{transform:translateX(0)}
+  to{transform:translateX(-100%)}
+}
+
+/* CONTROLS */
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  padding:15px;
+}
+
+.controls button{
+  padding:10px 15px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:#222;
+  color:white;
+  transition:.3s;
+}
+
+.controls button.active{
+  background:#ffd700;
+  color:black;
+}
+
+.controls input{
+  padding:10px;
+  border-radius:8px;
+  border:none;
+  width:220px;
+}
+
+/* NEWS */
+.news-container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+.news-card{
+  background:#1c1c1c;
+  border-radius:12px;
+  padding:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.5);
+  cursor:pointer;
+  transition:.3s;
+  opacity:0;
+  transform:translateY(20px);
+}
+
+.news-card.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.news-card:hover{
+  transform:scale(1.03);
+  background:#222;
+}
+
+.news-card h3{
+  margin:0 0 10px;
+  color:#ffd700;
+}
+
+.news-card p{
+  color:#ccc;
+  font-size:14px;
+}
+
+.more{
+  display:none;
+  margin-top:10px;
+}
+
+.news-card.active .more{
+  display:block;
+}
+
+a{
+  color:#ffd700;
+  text-decoration:none;
+}
+
+footer{
+  text-align:center;
+  padding:15px;
+  background:#111;
+  border-top:2px solid #ffd700;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1 class="lang-text" data-ar="🚇 أخبار المواصلات في مصر" data-en="🚇 Egypt Transport News">🚇 أخبار المواصلات في مصر</h1>
+</header>
+
+<!-- أزرار ثابتة فوق على اليمين -->
+<div class="fixed-buttons">
+  <button id="homeBtn" onclick="window.location.href='index.html'">🏠 الرئيسية</button>
+  <button id="langBtn">EN</button>
+</div>
+
+<!-- إشعار حوادث -->
+<div class="notify" id="notify"></div>
+
+<div class="breaking">
+<span id="breakingText">جاري تحميل الأخبار...</span>
+</div>
+
+<div class="controls">
+<button onclick="setFilter('all')" class="active lang-text" data-ar="الكل" data-en="All">الكل</button>
+<button onclick="setFilter('metro')" class="lang-text" data-ar="🚇 مترو" data-en="🚇 Metro">🚇 مترو</button>
+<button onclick="setFilter('roads')" class="lang-text" data-ar="🛣 طرق" data-en="🛣 Roads">🛣 طرق</button>
+<button onclick="setFilter('accidents')" class="lang-text" data-ar="🚨 حوادث" data-en="🚨 Accidents">🚨 حوادث</button>
+<input type="text" id="search" placeholder="ابحث عن خبر..." oninput="displayNews()">
+</div>
+
+<div class="news-container" id="newsContainer"></div>
+
+<footer>
+© 2026 Smart Transport
+</footer>
+
+<audio id="notifySound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3" preload="auto"></audio>
+
+<script>
+const feeds=[
+"https://api.allorigins.win/get?url=https://www.youm7.com/rss/SectionRss?SectionID=65",
+"https://api.allorigins.win/get?url=https://www.shorouknews.com/rss/view.aspx?cdate=today&sectionid=4"
+];
+
+let allNews=[];
+let currentFilter="all";
+let currentLang="ar";
+let accidentQueue=[];
+
+// جلب الأخبار
+async function getNews(){
+  allNews=[];
+  for(let feed of feeds){
+    try{
+      let res=await fetch(feed);
+      let data=await res.json();
+      let parser=new DOMParser();
+      let xml=parser.parseFromString(data.contents,"text/xml");
+      let items=xml.querySelectorAll("item");
+      items.forEach(item=>{
+        allNews.push({
+          title:item.querySelector("title")?.textContent || "",
+          description:item.querySelector("description")?.textContent || "",
+          link:item.querySelector("link")?.textContent || ""
+        });
+      });
+    }catch(e){
+      console.log("error feed",e);
+    }
+  }
+  displayNews();
+  updateBreaking();
+  enqueueAccidents();
+}
+
+// عرض الأخبار
+function displayNews(){
+  let container=document.getElementById("newsContainer");
+  container.innerHTML="";
+  let search=document.getElementById("search").value.toLowerCase();
+
+  let filtered=allNews.filter(n=>{
+    let text=(n.title+" "+n.description).toLowerCase();
+    if(currentFilter==="metro") return text.includes("مترو") || text.includes("Metro");
+    if(currentFilter==="roads") return text.includes("طريق") || text.includes("مرور") || text.includes("road");
+    if(currentFilter==="accidents") return text.includes("حادث") || text.includes("Accident");
+    return true;
+  }).filter(n=> (n.title+n.description).toLowerCase().includes(search));
+
+  filtered.forEach((news,i)=>{
+    let card=document.createElement('div');
+    card.className='news-card';
+    card.innerHTML=`<h3>${news.title}</h3><p>${news.description}</p><div class="more"><a href="${news.link}" target="_blank">اقرأ الخبر بالكامل</a></div>`;
+    container.appendChild(card);
+    setTimeout(()=>card.classList.add("show"),i*80);
+    card.onclick=()=>card.classList.toggle("active");
+  });
+}
+
+// فلترة الأخبار
+function setFilter(type){
+  currentFilter=type;
+  document.querySelectorAll(".controls button").forEach(b=>b.classList.remove("active"));
+  event.target.classList.add("active");
+  displayNews();
+}
+
+// تحديث الأخبار العاجلة
+function updateBreaking(){
+  let text=allNews.slice(0,5).map(n=>n.title).join(" 🔴 ");
+  document.getElementById("breakingText").innerText=text || (currentLang==="ar"?"لا توجد أخبار الآن":"No news now");
+}
+
+// قائمة حوادث للإشعارات
+function enqueueAccidents(){
+  accidentQueue = allNews.filter(n=> 
+    (n.title+n.description).toLowerCase().includes("حادث") || 
+    (n.title+n.description).toLowerCase().includes("Accident")
+  );
+}
+
+// عرض إشعار
+function showNotification(news){
+  const notify = document.getElementById("notify");
+  const sound = document.getElementById("notifySound");
+  notify.innerText = news.title;
+  notify.style.display = "block";
+  sound.play();
+  setTimeout(()=>notify.style.display="none",10000); // 10 ثواني عرض
+}
+
+// عرض إشعارات واحد تلو الآخر كل 20 ثانية
+setInterval(()=>{
+  if(accidentQueue.length>0){
+    const news = accidentQueue.shift();
+    showNotification(news);
+  }
+},20000); // كل 20 ثانية
+
+// تبديل اللغة
+document.getElementById("langBtn").onclick=function(){
+  currentLang=currentLang==="ar"?"en":"ar";
+  this.innerText=currentLang==="ar"?"EN":"AR";
+  document.querySelectorAll(".lang-text").forEach(el=>{
+    el.innerText=el.getAttribute(`data-${currentLang}`);
+  });
+  displayNews();
+  updateBreaking();
+}
+
+getNews();
+setInterval(getNews,300000);
+</script>
+
+</body>
+</html>

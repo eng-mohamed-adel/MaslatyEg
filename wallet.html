@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet - المحفظة</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+--main:#ffcc00;
+--bg:#f4f6f9;
+--dark:#0b0b0b;
+--darkCard:#161616;
+--credit:#1a1f71;
+--debit:#e74c3c;
+--transfer:#3498db;
+}
+body{margin:0;font-family:system-ui;background:var(--bg);color:#111;transition:.4s;}
+.dark{background:#111;color:#eee;}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 40px;background:white;box-shadow:0 4px 20px rgba(0,0,0,.1);position:sticky;top:0;z-index:999;}
+.dark nav{background:#111;box-shadow:0 4px 20px rgba(0,0,0,.6);}
+.logo{font-size:28px;font-weight:bold;color:var(--main);}
+.menu{display:flex;align-items:center;}
+.menu a{margin-left:20px;text-decoration:none;color:#333;font-weight:500;padding:8px 12px;border-radius:6px;transition:.3s;}
+.menu a:hover{background:var(--main);color:#111;transform:translateY(-3px);box-shadow:0 5px 15px rgba(0,0,0,0.2);}
+.dark .menu a{color:#ddd;}
+.dark .menu a:hover{color:#111;}
+.switch{width:55px;height:28px;background:#ddd;border-radius:30px;margin-left:20px;position:relative;cursor:pointer;}
+.switch::before{content:"";position:absolute;width:24px;height:24px;background:white;border-radius:50%;top:2px;left:3px;transition:.3s;}
+.dark .switch{background:#444;}
+.dark .switch::before{left:27px;}
+.wallet-container{max-width:720px;margin:40px auto;background:linear-gradient(145deg,#203a43,#1a1f71);border-radius:25px;box-shadow:0 15px 40px rgba(0,0,0,.4);padding:40px;color:white;}
+.wallet-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;}
+.wallet-header h1{font-size:32px;}
+.balance{font-size:50px;font-weight:bold;text-align:center;margin-bottom:30px;}
+.wallet-actions{display:flex;justify-content:space-around;gap:15px;flex-wrap:wrap;}
+.action-btn{background:#fff;color:#111;padding:15px 25px;border-radius:15px;cursor:pointer;font-weight:bold;transition:.3s;display:flex;align-items:center;gap:10px;flex:1;min-width:150px;justify-content:center;}
+.action-btn:hover{background:#ffcc00;color:#111;}
+.transactions{margin-top:40px;}
+.transaction-card{background:rgba(255,255,255,0.1);padding:15px 20px;border-radius:12px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;transition:.3s;}
+.transaction-card:hover{background:rgba(255,204,0,0.2);}
+.transaction-credit{color:var(--credit);}
+.transaction-debit{color:var(--debit);}
+.transaction-transfer{color:var(--transfer);}
+.notify{position:fixed;bottom:20px;right:20px;background:var(--main);padding:15px;border-radius:10px;display:none;color:#111;font-weight:bold;}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);display:none;justify-content:center;align-items:center;z-index:9999;}
+.modal-content{background:#1a1f71;padding:25px;border-radius:20px;width:320px;color:white;display:flex;flex-direction:column;gap:12px;position:relative;}
+.modal input{padding:10px;border:none;border-radius:8px;}
+.modal button{padding:12px;border:none;border-radius:10px;background:var(--main);cursor:pointer;font-weight:bold;}
+.modal .close{position:absolute;top:10px;right:15px;cursor:pointer;font-size:20px;}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="logo">Mwasalaty EX</div>
+<div class="menu">
+  <a href="index.html" class="lang-text" data-en="Home" data-ar="الرئيسية">Home</a>
+  <a href="updates.html" class="lang-text" data-en="Updates" data-ar="التحديثات">Updates</a>
+  <a href="booking.html" class="lang-text" data-en="Booking" data-ar="الحجز">Booking</a>
+  <a href="news.html" class="lang-text" data-en="News" data-ar="أخبار">News</a>
+  <a href="wallet.html" class="lang-text" data-en="Wallet" data-ar="المحفظة">Wallet</a>
+  <div class="switch" onclick="toggleDark()"></div>
+  <button id="langBtn" style="margin-left:10px;padding:5px 12px;border-radius:8px;border:none;cursor:pointer;background:var(--main);color:#111;font-weight:bold;">AR</button>
+</div>
+</nav>
+
+<div class="wallet-container">
+<div class="wallet-header">
+<h1 class="lang-text" data-en="My Wallet" data-ar="محفظتي">My Wallet</h1>
+</div>
+<div class="balance" id="balance">EGP 0.00</div>
+
+<div class="wallet-actions">
+<button class="action-btn" onclick="walletAction('Fawry')"><i class="fa-solid fa-money-bill-wave"></i> Fawry</button>
+<button class="action-btn" onclick="walletAction('Instapay')"><i class="fa-solid fa-credit-card"></i> Instapay</button>
+<button class="action-btn" onclick="walletAction('AddCard')"><i class="fa-solid fa-credit-card"></i> Add Card</button>
+<button class="action-btn" onclick="walletAction('Cash')"><i class="fa-solid fa-wallet"></i> Cash</button>
+<button class="action-btn" onclick="walletAction('Withdraw')"><i class="fa-solid fa-arrow-down-left-from-circle"></i> Withdraw</button>
+<button class="action-btn" onclick="walletAction('Transfer')"><i class="fa-solid fa-arrow-right-arrow-left"></i> Transfer</button>
+</div>
+
+<div class="transactions" id="txList"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="actionModal">
+  <div class="modal-content">
+    <span class="close" onclick="closeActionModal()">&times;</span>
+    <h2 id="actionTitle">Action</h2>
+    <input type="number" id="actionAmount" placeholder="0.00">
+    <input type="text" id="actionReceiver" placeholder="Recipient" style="display:none;">
+    <input type="text" id="cardNumber" placeholder="Card Number" style="display:none;">
+    <input type="text" id="cardName" placeholder="Card Holder" style="display:none;">
+    <input type="month" id="cardExp" placeholder="Expiry" style="display:none;">
+    <input type="text" id="cardCVV" placeholder="CVV" style="display:none;">
+    <button onclick="confirmAction()">Confirm</button>
+  </div>
+</div>
+
+<div class="notify" id="notify"></div>
+
+<script>
+let balance = localStorage.getItem('balance')?parseFloat(localStorage.getItem('balance')):0;
+let transactions = localStorage.getItem('transactions')?JSON.parse(localStorage.getItem('transactions')):[];
+document.getElementById('balance').innerText='EGP '+balance.toFixed(2);
+renderTransactions();
+let currentAction = '';
+
+function toggleDark(){document.body.classList.toggle('dark');}
+function walletAction(type){
+  currentAction = type;
+  document.getElementById('actionModal').style.display='flex';
+  document.getElementById('actionTitle').innerText = type;
+  document.getElementById('actionAmount').value='';
+  document.getElementById('actionReceiver').style.display='none';
+  document.getElementById('cardNumber').style.display='none';
+  document.getElementById('cardName').style.display='none';
+  document.getElementById('cardExp').style.display='none';
+  document.getElementById('cardCVV').style.display='none';
+  if(type==='Transfer') document.getElementById('actionReceiver').style.display='block';
+  if(type==='AddCard') {
+    document.getElementById('cardNumber').style.display='block';
+    document.getElementById('cardName').style.display='block';
+    document.getElementById('cardExp').style.display='block';
+    document.getElementById('cardCVV').style.display='block';
+  }
+}
+
+function closeActionModal(){document.getElementById('actionModal').style.display='none';}
+
+function confirmAction(){
+  let amt = parseFloat(document.getElementById('actionAmount').value);
+  let date = new Date().toLocaleString();
+  let colorClass='credit';
+
+  if(currentAction==='AddCard'){
+    let num=document.getElementById('cardNumber').value;
+    let name=document.getElementById('cardName').value;
+    let exp=document.getElementById('cardExp').value;
+    let cvv=document.getElementById('cardCVV').value;
+    if(!num || !name || !exp || !cvv){notify('Enter valid card data'); return;}
+    notify('Card added successfully');
+    closeActionModal();
+    return;
+  }
+
+  if(isNaN(amt) || amt<=0){ notify('Enter valid amount'); return; }
+
+  if(currentAction==='Withdraw'){ if(amt>balance){ notify('Invalid withdraw'); return; } balance-=amt;colorClass='debit';transactions.unshift({text:'Withdrew EGP '+amt.toFixed(2),amount:amt,date:date,type:colorClass});}
+  else if(currentAction==='Transfer'){ let to=document.getElementById('actionReceiver').value; if(!to || amt>balance){ notify('Invalid transfer'); return;} balance-=amt;colorClass='transfer';transactions.unshift({text:'Transferred EGP '+amt.toFixed(2)+' to '+to,amount:amt,date:date,type:colorClass});}
+  else{ balance+=amt; transactions.unshift({text:'Added EGP '+amt.toFixed(2)+' via '+currentAction,amount:amt,date:date,type:'credit'});}
+
+  document.getElementById('balance').innerText='EGP '+balance.toFixed(2);
+  localStorage.setItem('balance',balance);
+  localStorage.setItem('transactions',JSON.stringify(transactions));
+  renderTransactions();
+  closeActionModal();
+  notify(currentAction+' completed');
+}
+
+function renderTransactions(){
+  let txList=document.getElementById('txList');
+  txList.innerHTML='';
+  transactions.slice(0,6).forEach(tx=>{
+    let div=document.createElement('div');
+    div.className='transaction-card '+tx.type;
+    div.innerHTML='<span>'+tx.text+'</span><span>'+tx.date+'</span>';
+    txList.appendChild(div);
+  });
+}
+
+function notify(msg){let n=document.getElementById('notify');n.innerText=msg;n.style.display='block';setTimeout(()=>{n.style.display='none'},3000);}
+window.onclick=function(e){if(e.target.id==='actionModal') closeActionModal();}
+
+// Language toggle
+let currentLang='en';
+document.getElementById('langBtn').onclick=function(){
+currentLang=currentLang==='en'?'ar':'en';
+document.querySelectorAll('.lang-text').forEach(el=>{el.innerText=el.getAttribute('data-'+currentLang);});
+this.innerText=currentLang==='en'?'AR':'EN';
+}
+</script>
+</body>
+</html>

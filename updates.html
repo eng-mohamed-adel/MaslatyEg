@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Transport Updates Sequential Alerts</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+body{
+  font-family:system-ui;
+  margin:0;
+  padding:0;
+  background:#0f2027;
+  color:white;
+  overflow-x:hidden;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 40px;
+  background:rgba(0,0,0,0.7);
+  position:sticky;
+  top:0;
+  z-index:999;
+  backdrop-filter:blur(5px);
+}
+header h1{font-size:28px;}
+header button{
+  padding:8px 16px;
+  border:none;
+  border-radius:8px;
+  background:#ffcc00;
+  cursor:pointer;
+  font-weight:bold;
+  color:#111;
+  margin-left:10px;
+}
+section{
+  padding:20px;
+  width:100vw;
+}
+section h2{
+  margin-bottom:10px;
+  font-size:24px;
+  color:#ffcc00;
+}
+input.filter{
+  margin-bottom:10px;
+  padding:8px;
+  width:200px;
+  border-radius:6px;
+  border:none;
+}
+table{
+  width:98vw;
+  border-collapse:collapse;
+  margin-bottom:40px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.5);
+  border-radius:10px;
+  overflow:hidden;
+  table-layout:fixed;
+}
+th, td{
+  padding:12px;
+  border-bottom:1px solid rgba(255,255,255,0.2);
+  text-align:center;
+  word-wrap:break-word;
+}
+th{color:#fff;}
+td{vertical-align:middle;}
+td i{margin-right:5px;}
+#busTable th, #busTable td{background:rgba(0,123,255,0.1);}
+#busTable th{background:rgba(0,123,255,0.3);color:#fff;}
+#metroTable th, #metroTable td{background:rgba(123,0,255,0.1);}
+#metroTable th{background:rgba(123,0,255,0.3);color:#fff;}
+#tramTable th, #tramTable td{background:rgba(255,123,0,0.1);}
+#tramTable th{background:rgba(255,123,0,0.3);color:#fff;}
+td.alert{background:#ff3b30;color:white;}
+td.on-time{background:#28a745;color:white;}
+td.delayed{background:#ffc107;color:#111;}
+tbody tr:hover{
+  background:rgba(255,255,255,0.15);
+  transform:scale(1.01);
+  transition:0.3s;
+  box-shadow:0 4px 15px rgba(255,255,255,0.2);
+}
+.notification{
+  position:fixed;
+  top:20px;
+  left:50%;
+  transform:translateX(-50%);
+  min-width:300px;
+  max-width:450px;
+  color:white;
+  padding:15px 25px;
+  border-radius:12px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.5);
+  z-index:1000;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-direction:column;
+  opacity:0;
+  transition:opacity 0.5s, top 0.5s;
+}
+.notification.show{opacity:1; top:20px;}
+.notification i{font-size:18px;}
+.notification.alert{background:linear-gradient(90deg,#ff3b30,#ff6347);}
+.notification.delayed{background:linear-gradient(90deg,#ffc107,#ffdd57);color:#111;}
+.notification.on-time{background:linear-gradient(90deg,#28a745,#00c851);}
+footer{
+  text-align:center;
+  padding:20px;
+  color:#ddd;
+  background:rgba(0,0,0,0.3);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="lang-text" data-en="Live Transport Updates" data-ar="تحديثات النقل الحية">Live Transport Updates</h1>
+  <div>
+    <button id="langBtn">AR</button>
+    <button onclick="window.location.href='index.html'">Home</button>
+  </div>
+</header>
+
+<section class="section-bus">
+  <h2 class="lang-text" data-en="Buses" data-ar="الحافلات">Buses</h2>
+  <input type="text" class="filter" placeholder="Filter Buses" oninput="filterTable('busTable', this.value)">
+  <table id="busTable">
+    <thead>
+      <tr><th>#</th><th>Bus</th><th>Status</th><th>Note</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="section-metro">
+  <h2 class="lang-text" data-en="Metro" data-ar="المترو">Metro</h2>
+  <input type="text" class="filter" placeholder="Filter Metro" oninput="filterTable('metroTable', this.value)">
+  <table id="metroTable">
+    <thead>
+      <tr><th>#</th><th>Line</th><th>Status</th><th>Note</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="section-tram">
+  <h2 class="lang-text" data-en="Tram" data-ar="الترام">Tram</h2>
+  <input type="text" class="filter" placeholder="Filter Tram" oninput="filterTable('tramTable', this.value)">
+  <table id="tramTable">
+    <thead>
+      <tr><th>#</th><th>Tram</th><th>Status</th><th>Note</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<div id="notification" class="notification"><i class="fa-solid fa-triangle-exclamation"></i><span></span></div>
+<audio id="alertSound">
+  <source src="https://actions.google.com/sounds/v1/alarms/medium_bell.ogg" type="audio/ogg">
+</audio>
+
+<footer>
+Mwasalat EX © 2026 – Smart Mobility Egypt
+</footer>
+
+<script>
+// بيانات واقعية أكبر
+let updatesData=[];
+for(let i=1;i<=20;i++){
+  updatesData.push({en:`Bus ${i}`, ar:`حافلة ${i}`, status:Math.random()<0.7?'on-time':Math.random()<0.5?'delayed':'alert', note_en:'On Time', note_ar:'في الموعد', type:'bus', icon:'fa-bus', alert:Math.random()<0.3});
+  updatesData.push({en:`Line ${i}`, ar:`خط المترو ${i}`, status:Math.random()<0.7?'on-time':Math.random()<0.5?'delayed':'alert', note_en:'Arriving Soon', note_ar:'ستصل قريباً', type:'metro', icon:'fa-train-subway', alert:Math.random()<0.3});
+  updatesData.push({en:`Tram ${i}`, ar:`ترام ${i}`, status:Math.random()<0.7?'on-time':Math.random()<0.5?'delayed':'alert', note_en:'On Time', note_ar:'في الموعد', type:'tram', icon:'fa-train-tram', alert:Math.random()<0.3});
+}
+
+let currentLang = "en";
+const alertSound=document.getElementById("alertSound");
+const notification=document.getElementById("notification");
+const notifText=notification.querySelector('span');
+
+function renderTables(){
+  ['bus','metro','tram'].forEach(type=>{
+    const tbody=document.querySelector(`#${type}Table tbody`);
+    tbody.innerHTML='';
+    updatesData.filter(u=>u.type===type).forEach((u,i)=>{
+      const row=document.createElement('tr');
+      row.innerHTML=`<td>${i+1}</td><td><i class="fa-solid ${u.icon}"></i>${currentLang==='en'?u.en:u.ar}</td>
+      <td class="${u.status}">${u.status.replace('-',' ').toUpperCase()}</td>
+      <td>${currentLang==='en'?u.note_en:u.note_ar}</td>`;
+      tbody.appendChild(row);
+    });
+  });
+}
+
+document.getElementById("langBtn").onclick=function(){
+  currentLang=currentLang==='en'?'ar':'en';
+  this.innerText=currentLang==='en'?'AR':'EN';
+  document.querySelectorAll(".lang-text").forEach(el=>el.innerText=el.getAttribute(`data-${currentLang}`));
+  renderTables();
+}
+
+function showNotification(u){
+  notification.className=`notification show ${u.status}`;
+  notification.innerHTML=`<i class="fa-solid fa-triangle-exclamation"></i> ${currentLang==='en'?u.note_en:u.note_ar}`;
+  alertSound.play();
+  setTimeout(()=>{notification.classList.remove('show');},4000);
+}
+
+function filterTable(tableId,value){
+  const rows=document.querySelectorAll(`#${tableId} tbody tr`);
+  rows.forEach(r=>r.style.display=Array.from(r.cells).some(td=>td.textContent.toLowerCase().includes(value.toLowerCase()))?'':'none');
+}
+
+renderTables();
+
+// إشعارات متتابعة كل 20 ثانية
+let alertIndex=0;
+function sequentialAlerts(){
+  const alerts = updatesData.filter(u=>u.alert);
+  if(alerts.length===0) return;
+  const u=alerts[alertIndex % alerts.length];
+  showNotification(u);
+  alertIndex++;
+  setTimeout(sequentialAlerts,20000); // كل 20 ثانية
+}
+sequentialAlerts();
+
+// تحديث الجداول بشكل دوري
+setInterval(()=>{ updatesData.push(updatesData.shift()); renderTables(); },7000);
+</script>
+
+</body>
+</html>

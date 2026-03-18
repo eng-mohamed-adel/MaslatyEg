@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mwasalaty EX</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui;
+}
+
+:root{
+--main:#ffcc00;
+--bg:#f4f6f9;
+--dark:#0b0b0b;
+--card:#ffffff;
+--darkCard:#161616;
+}
+
+body{
+background:var(--bg);
+transition:.4s;
+color:#111;
+}
+
+.dark{
+background:#111;
+color:#eee;
+}
+
+nav{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 60px;
+background:white;
+box-shadow:0 4px 20px rgba(0,0,0,.1);
+position:sticky;
+top:0;
+z-index:999;
+}
+
+.dark nav{
+background:#111;
+box-shadow:0 4px 20px rgba(0,0,0,.6);
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+color:var(--main);
+}
+
+.menu{
+display:flex;
+align-items:center;
+}
+
+.menu a{
+margin-left:25px;
+text-decoration:none;
+color:#333;
+font-weight:500;
+padding:8px 12px;
+border-radius:6px;
+transition:0.3s;
+}
+
+.menu a:hover{
+background:var(--main);
+color:#111;
+transform:translateY(-3px);
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.dark .menu a{
+color:#ddd;
+}
+
+.dark .menu a:hover{
+color:#111;
+}
+
+.switch{
+width:55px;
+height:28px;
+background:#ddd;
+border-radius:30px;
+margin-left:20px;
+position:relative;
+cursor:pointer;
+}
+
+.switch::before{
+content:"";
+position:absolute;
+width:24px;
+height:24px;
+background:white;
+border-radius:50%;
+top:2px;
+left:3px;
+transition:.3s;
+}
+
+.dark .switch{
+background:#444;
+}
+
+.dark .switch::before{
+left:27px;
+}
+
+.hero{
+height:100vh;
+background:
+linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.8)),
+url("assets/bg.jpg");
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:white;
+text-align:center;
+}
+
+.hero h1{
+font-size:48px;
+}
+
+.transport-icons{
+margin-top:10px;
+}
+
+.transport-icons i{
+margin:0 10px;
+color:var(--main);
+font-size:22px;
+animation:float 3s infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(0)}
+50%{transform:translateY(-6px)}
+100%{transform:translateY(0)}
+}
+
+.search-box{
+margin-top:30px;
+background:white;
+padding:25px;
+border-radius:12px;
+display:flex;
+gap:10px;
+box-shadow:0 15px 40px rgba(0,0,0,.2);
+}
+
+.dark .search-box{
+background:#1b1b1b;
+}
+
+.search-box input{
+padding:12px;
+border:1px solid #ddd;
+border-radius:8px;
+}
+
+.dark .search-box input{
+background:#111;
+border:1px solid #333;
+color:white;
+}
+
+.search-box button{
+background:var(--main);
+border:none;
+padding:12px 25px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.stats{
+padding:70px;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:25px;
+}
+
+.stat{
+background:white;
+padding:30px;
+border-radius:12px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,.1);
+transition:.3s;
+}
+
+.dark .stat{
+background:var(--darkCard);
+}
+
+.stat:hover{
+transform:translateY(-10px);
+}
+
+.stat h2{
+color:var(--main);
+}
+
+.services{
+padding:80px;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:25px;
+}
+
+.service{
+background:white;
+padding:30px;
+border-radius:12px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,.1);
+cursor:pointer;
+}
+
+.dark .service{
+background:var(--darkCard);
+}
+
+.service i{
+font-size:40px;
+color:var(--main);
+margin-bottom:10px;
+}
+
+.news{
+padding:70px;
+}
+
+.notify{
+position:fixed;
+bottom:20px;
+right:20px;
+background:var(--main);
+padding:15px;
+border-radius:10px;
+display:none;
+}
+
+footer{
+background:#111;
+color:white;
+padding:30px;
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>
+
+<div class="logo">Mwasalaty EX</div>
+
+<div class="menu">
+  <a href="index.html" class="lang-text" data-en="Home" data-ar="الرئيسية">Home</a>
+  <a href="updates.html" class="lang-text" data-en="Updates" data-ar="التحديثات">Updates</a>
+  <a href="booking.html" class="lang-text" data-en="Booking" data-ar="الحجز">Booking</a>
+  <a href="news.html" class="lang-text" data-en="News" data-ar="أخبار">News</a>
+  <a href="wallet.html" class="lang-text" data-en="Wallet" data-ar="المحفظة">Wallet</a>
+
+  <div class="switch" onclick="toggleDark()"></div>
+
+  <button id="langBtn" style="
+    margin-left: 10px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border:none;
+    cursor:pointer;
+    background:var(--main);
+    color:#111;
+    font-weight:bold;
+  ">AR</button>
+</div>
+
+</nav>
+
+<section class="hero">
+
+<h1>Egypt Smart Transport Platform</h1>
+
+<p class="transport-icons">
+<i class="fa-solid fa-train-subway"></i>
+<i class="fa-solid fa-bus"></i>
+<i class="fa-solid fa-train"></i>
+<i class="fa-solid fa-train-tram"></i>
+</p>
+
+<div class="search-box">
+<input id="from" placeholder="From">
+<input id="to" placeholder="To">
+<input type="date">
+<button onclick="findRoute()">Find Route</button>
+</div>
+
+</section>
+
+<section class="stats">
+
+<div class="stat">
+<h2 id="riders">0</h2>
+<p class="lang-text" data-en="Daily Metro Riders" data-ar="ركاب المترو اليوميين">Daily Metro Riders</p>
+</div>
+
+<div class="stat">
+<h2>5000+</h2>
+<p class="lang-text" data-en="Buses" data-ar="حافلات">Buses</p>
+</div>
+
+<div class="stat">
+<h2>120+</h2>
+<p class="lang-text" data-en="Routes" data-ar="خطوط">Routes</p>
+</div>
+
+<div class="stat">
+<h2>27</h2>
+<p class="lang-text" data-en="Governorates" data-ar="المحافظات">Governorates</p>
+</div>
+
+</section>
+
+<section class="services">
+
+<div class="service">
+<i class="fa-solid fa-bus"></i>
+<h3 class="lang-text" data-en="Bus Tracking" data-ar="تتبع الحافلات">Bus Tracking</h3>
+</div>
+
+<div class="service">
+<i class="fa-solid fa-train"></i>
+<h3 class="lang-text" data-en="Metro Routes" data-ar="خطوط المترو">Metro Routes</h3>
+</div>
+
+<div class="service">
+<i class="fa-solid fa-wallet"></i>
+<h3 class="lang-text" data-en="Smart Wallet" data-ar="المحفظة الذكية">Smart Wallet</h3>
+</div>
+
+<div class="service">
+<i class="fa-solid fa-robot"></i>
+<h3 class="lang-text" data-en="AI Route Planner" data-ar="مخطط الطرق بالذكاء الاصطناعي">AI Route Planner</h3>
+</div>
+
+</section>
+
+<section class="news" id="news"></section>
+
+<div class="notify" id="notify"></div>
+
+<footer>
+Mwasalaty EX © 2026 – ENG Nasser Gamal
+</footer>
+
+<script>
+
+function toggleDark(){
+document.body.classList.toggle("dark")
+}
+
+function findRoute(){
+let from=document.getElementById("from").value
+let to=document.getElementById("to").value
+notify("AI found best route from "+from+" to "+to)
+}
+
+function notify(text){
+let n=document.getElementById("notify")
+n.innerText=text
+n.style.display="block"
+setTimeout(()=>{n.style.display="none"},4000)
+}
+
+let currentLang = "en";
+
+document.getElementById("langBtn").onclick = function() {
+  currentLang = currentLang === "en" ? "ar" : "en";
+
+  document.querySelectorAll(".lang-text").forEach(el=>{
+    el.innerText = el.getAttribute(`data-${currentLang}`);
+  });
+
+  this.innerText = currentLang === "en" ? "AR" : "EN";
+
+  let heroH1 = document.querySelector(".hero h1");
+  if(currentLang === "ar"){
+    heroH1.innerText = "منصة النقل الذكية في مصر";
+    document.querySelector(".search-box input#from").placeholder="من";
+    document.querySelector(".search-box input#to").placeholder="إلى";
+    document.querySelector(".search-box button").innerText="ابحث عن مسار";
+  } else {
+    heroH1.innerText = "Egypt Smart Transport Platform";
+    document.querySelector(".search-box input#from").placeholder="From";
+    document.querySelector(".search-box input#to").placeholder="To";
+    document.querySelector(".search-box button").innerText="Find Route";
+  }
+}
+
+</script>
+
+</body>
+</html>

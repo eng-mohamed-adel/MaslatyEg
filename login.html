@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mwasalat EX</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:system-ui;
+  height:100vh;
+  overflow:hidden;
+  background:
+    linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.9)),
+    url("assets/bg.jpg");
+  background-size:cover;
+  background-position:center;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.grid{
+  position:absolute;
+  width:200%;
+  height:200%;
+  background:
+    linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:50px 50px;
+  transform:rotateX(60deg);
+  animation:gridMove 20s linear infinite;
+}
+
+@keyframes gridMove{
+  0%{transform:translateY(0) rotateX(60deg)}
+  100%{transform:translateY(50px) rotateX(60deg)}
+}
+
+.orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(120px);
+}
+
+.orb1{
+  width:400px;
+  height:400px;
+  top:-100px;
+  left:-100px;
+}
+
+.orb2{
+  width:400px;
+  height:400px;
+  bottom:-100px;
+  right:-100px;
+}
+
+.container{
+  position:relative;
+  width:420px;
+  background:rgba(255,255,255,.05);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);
+  padding:40px;
+  border-radius:20px;
+  box-shadow:0 0 60px rgba(0,0,0,.8);
+}
+
+.logo{
+  font-size:28px;
+  font-weight:bold;
+  text-align:center;
+  color:#ffcc00;
+  margin-bottom:10px;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:14px;
+  opacity:.7;
+  margin-bottom:25px;
+}
+
+.quote{
+  text-align:center;
+  font-size:13px;
+  opacity:.5;
+  margin-bottom:25px;
+}
+
+.input{
+  margin-bottom:15px;
+}
+
+.input input{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,.1);
+  color:white;
+  outline:none;
+}
+
+.login-btn{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#ffcc00;
+  color:black;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.login-btn:hover{
+  transform:scale(1.05);
+}
+
+.social{
+  margin-top:20px;
+  display:flex;
+  gap:10px;
+}
+
+.social button{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.google{ background:white; color:black; }
+.facebook{ background:#1877f2; color:white; }
+.apple{ background:black; color:white; border:1px solid white; }
+
+.features{
+  margin-top:30px;
+  font-size:13px;
+  opacity:.7;
+}
+
+.features div{
+  margin-bottom:5px;
+}
+
+/* ============================= */
+/* OTP BOX with Slide Up + Fade In */
+#otpBox{
+  display:none;
+  margin-top:10px;
+  opacity:0;
+  transform:translateY(20px);
+  transition: all 0.5s ease-in-out;
+}
+#otpBox.show{
+  display:block;
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* ============================= */
+/* حركة وتنور تلقائي للأزرار */
+.login-btn, .social button {
+  transition: all 0.3s ease-in-out, box-shadow 0.5s ease-in-out;
+  animation: float 3s ease-in-out infinite;
+}
+
+.login-btn:hover, .social button:hover {
+  transform: scale(1.05) translateY(-3px);
+  box-shadow: 0 0 15px rgba(255, 204, 0, 0.7);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+</style>
+
+</head>
+<body>
+
+<div class="grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="container">
+
+  <div class="logo">Mwasalat EX</div>
+  <div class="subtitle">Smart Mobility Platform</div>
+  <div class="quote">"Smarter transport means smarter cities."</div>
+
+  <div class="input">
+    <input id="name" placeholder="Full Name">
+  </div>
+
+  <div class="input">
+    <input id="phone" placeholder="Phone Number">
+  </div>
+
+  <button class="login-btn" onclick="sendCode()">Login</button>
+
+  <div id="otpBox">
+    <div class="input">
+      <input id="codeInput" placeholder="Enter Code">
+    </div>
+    <button class="login-btn" onclick="verifyCode()">Confirm</button>
+  </div>
+
+  <div class="social">
+    <button class="google"><i class="fa-brands fa-google"></i></button>
+    <button class="facebook"><i class="fa-brands fa-facebook"></i></button>
+    <button class="apple"><i class="fa-brands fa-apple"></i></button>
+  </div>
+
+  <div class="features">
+    <div>• Real-time transport tracking</div>
+    <div>• Smart route planning</div>
+    <div>• AI arrival prediction</div>
+    <div>• Metro • Bus • Monorail • Rail</div>
+  </div>
+
+</div>
+
+<script>
+let code;
+
+function sendCode(){
+  let phone = document.getElementById("phone").value;
+
+  if(phone.length < 8){
+    alert("Enter valid phone number");
+    return;
+  }
+
+  code = Math.floor(1000 + Math.random() * 9000);
+  alert("Your login code: " + code);
+
+  // إخفاء زر اللوجين
+  document.querySelector(".login-btn").style.display = "none";
+
+  // إظهار OTP مع Slide Up + Fade In
+  let otpBox = document.getElementById("otpBox");
+  otpBox.classList.add("show");
+
+  // تركيز تلقائي على input الكود بعد ظهور الـ OTP box
+  setTimeout(() => {
+    document.getElementById("codeInput").focus();
+  }, 500); 
+}
+
+function verifyCode(){
+  let userCode = document.getElementById("codeInput").value;
+  if(userCode == code){
+    window.location = "index.html";
+  } else {
+    alert("Wrong code");
+  }
+}
+</script>
+
+</body>
+</html>

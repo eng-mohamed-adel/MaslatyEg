@@ -1,0 +1,57 @@
+/* ================= DARK MODE FIX ================= */
+
+.dark nav{
+background:#121212;
+}
+
+.dark .menu a{
+color:#eee;
+}
+
+.dark .search-box{
+background:#1f1f1f;
+}
+
+.dark .search-box input{
+background:#2a2a2a;
+color:#fff;
+border:1px solid #444;
+}
+
+.dark .stat{
+background:#1f1f1f;
+color:#fff;
+}
+
+.dark .service{
+background:#1f1f1f;
+color:#fff;
+}
+
+.dark .news-card{
+background:#1f1f1f;
+color:#fff;
+}
+
+.dark .booking{
+background:#1f1f1f;
+}
+
+.dark .booking input{
+background:#2a2a2a;
+color:#fff;
+border:1px solid #444;
+}
+
+.dark .popup{
+background:#1f1f1f;
+color:#fff;
+}
+
+.dark footer{
+background:#000;
+}
+
+.dark #map{
+filter:brightness(.75) contrast(1.2);
+}

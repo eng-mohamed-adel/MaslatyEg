@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Transport Booking</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    direction:rtl;
+    background:#0f2027;
+    color:white;
+}
+
+/* MENU */
+.menu{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    background:#111;
+    padding:15px;
+}
+
+.menu a{
+    color:white;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+/* HEADER */
+.header{
+    text-align:center;
+    padding:30px;
+}
+
+.header h1{
+    margin:0;
+}
+
+/* TRANSPORT TYPES */
+.transport{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:20px;
+    padding:30px;
+}
+
+.card{
+    background: linear-gradient(145deg, #1c1c1c, #222);
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    transition:.5s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+    font-size:18px;
+    opacity:0;
+    transform: translateY(30px);
+    cursor:pointer;
+    overflow:hidden;
+    max-height:120px; /* ارتفاع افتراضي صغير */
+}
+
+.card.show{
+    opacity:1;
+    transform: translateY(0);
+}
+
+.card:hover{
+    transform:translateY(-8px) scale(1.05);
+    background: linear-gradient(145deg, #222, #2a2a2a);
+}
+
+/* عند فتح البطاقة */
+.card.active{
+    max-height:500px;
+}
+
+/* المواعيد داخل البطاقات */
+.card table{
+    width:100%;
+    margin-top:10px;
+    font-size:14px;
+    border-collapse: collapse;
+    opacity:0;
+    transition:0.5s;
+}
+
+.card.active table{
+    opacity:1;
+}
+
+.card table td{
+    padding:4px 6px;
+}
+
+/* BOOKING */
+.booking{
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+
+.booking-form{
+    background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
+    padding:25px;
+    border-radius:15px;
+    width:100%;
+    max-width:350px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+    opacity:0;
+    transform: translateY(30px);
+    transition: .8s;
+}
+
+.booking-form.show{
+    opacity:1;
+    transform: translateY(0);
+}
+
+.booking-form input,
+.booking-form select{
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#121212;
+    color:white;
+    font-size:16px;
+}
+
+.booking-form button{
+    padding:14px;
+    background:#ffd700;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.booking-form button:hover{
+    background:#e6c200;
+}
+
+/* MAP */
+#map{
+    width:95%;
+    height:500px;
+    margin:30px auto;
+    border-radius:10px;
+    border:2px solid #1e90ff;
+}
+
+/* RESULT */
+.result{
+    text-align:center;
+    font-size:18px;
+    margin-top:15px;
+    padding:20px;
+    border-radius:12px;
+    background: linear-gradient(145deg, #1c1c1c, #222);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+    max-width:400px;
+    margin-left:auto;
+    margin-right:auto;
+    opacity:0;
+    transform: translateY(20px);
+    transition:.5s;
+}
+
+.result.show{
+    opacity:1;
+    transform: translateY(0);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="menu">
+<a href="index.html">Home</a>
+<a href="#booking">Booking</a>
+<a href="#map">Map</a>
+<a href="news.html">News</a>
+</div>
+
+<div class="header">
+<h1>Smart Transport System</h1>
+<p>اختار وسيلة المواصلات واحجز رحلتك</p>
+</div>
+
+<!-- Transport Types -->
+<section class="transport">
+
+<div class="card">
+🚌<br>الباصات
+<table>
+<tr><td>08:00</td><td>09:30</td></tr>
+<tr><td>10:00</td><td>11:30</td></tr>
+<tr><td>12:00</td><td>13:30</td></tr>
+<tr><td>14:00</td><td>15:30</td></tr>
+<tr><td>16:00</td><td>17:30</td></tr>
+<tr><td>18:00</td><td>19:30</td></tr>
+<tr><td>20:00</td><td>21:30</td></tr>
+</table>
+</div>
+
+<div class="card">
+🚇<br>المترو
+<table>
+<tr><td>06:30</td><td>07:30</td></tr>
+<tr><td>08:00</td><td>09:00</td></tr>
+<tr><td>09:30</td><td>10:30</td></tr>
+<tr><td>11:00</td><td>12:00</td></tr>
+<tr><td>12:30</td><td>13:30</td></tr>
+<tr><td>14:00</td><td>15:00</td></tr>
+<tr><td>15:30</td><td>16:30</td></tr>
+<tr><td>17:00</td><td>18:00</td></tr>
+</table>
+</div>
+
+<div class="card">
+🚆<br>القطارات
+<table>
+<tr><td>07:00</td><td>09:00</td></tr>
+<tr><td>09:30</td><td>11:30</td></tr>
+<tr><td>12:00</td><td>14:00</td></tr>
+<tr><td>14:30</td><td>16:30</td></tr>
+<tr><td>17:00</td><td>19:00</td></tr>
+<tr><td>19:30</td><td>21:30</td></tr>
+<tr><td>22:00</td><td>00:00</td></tr>
+</table>
+</div>
+
+<div class="card">
+🚝<br>المونوريل
+<table>
+<tr><td>07:15</td><td>08:15</td></tr>
+<tr><td>08:30</td><td>09:30</td></tr>
+<tr><td>10:00</td><td>11:00</td></tr>
+<tr><td>11:30</td><td>12:30</td></tr>
+<tr><td>13:00</td><td>14:00</td></tr>
+<tr><td>14:30</td><td>15:30</td></tr>
+<tr><td>16:00</td><td>17:00</td></tr>
+<tr><td>17:30</td><td>18:30</td></tr>
+<tr><td>19:00</td><td>20:00</td></tr>
+</table>
+</div>
+
+</section>
+
+<!-- Booking -->
+<section id="booking" class="booking">
+<form class="booking-form" onsubmit="createRoute(event)">
+<input id="name" type="text" placeholder="الاسم بالكامل" required>
+<input id="from" type="text" placeholder="من (مثال Cairo)" required>
+<input id="to" type="text" placeholder="إلى (مثال Alexandria)" required>
+<select id="transport">
+<option value="0.5">باص</option>
+<option value="0.4">مترو</option>
+<option value="0.7">قطار</option>
+<option value="0.6">مونوريل</option>
+</select>
+<button>احسب الرحلة</button>
+</form>
+</section>
+
+<div class="result" id="info"></div>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+let map=L.map('map').setView([30.0444,31.2357],7);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map);
+
+let routeLayer;
+
+/* تحويل المكان لإحداثيات */
+async function geocode(place){
+    let url=`https://nominatim.openstreetmap.org/search?format=json&q=${place}`;
+    let res=await fetch(url);
+    let data=await res.json();
+    if(data.length===0) return null;
+    return [parseFloat(data[0].lat),parseFloat(data[0].lon)];
+}
+
+/* حساب الرحلة */
+async function createRoute(e){
+    e.preventDefault();
+    let name=document.getElementById("name").value;
+    let from=document.getElementById("from").value;
+    let to=document.getElementById("to").value;
+    let pricePerKm=document.getElementById("transport").value;
+    let start=await geocode(from);
+    let end=await geocode(to);
+    if(!start || !end){
+        alert("المكان غير موجود");
+        return;
+    }
+    let url=`https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`;
+    let res=await fetch(url);
+    let data=await res.json();
+    let coords=data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+    if(routeLayer) map.removeLayer(routeLayer);
+    routeLayer=L.polyline(coords,{color:"yellow",weight:6}).addTo(map);
+    map.fitBounds(routeLayer.getBounds());
+    let distance=(data.routes[0].distance/1000).toFixed(1);
+    let duration=(data.routes[0].duration/60).toFixed(0);
+    let price=(distance*pricePerKm).toFixed(2);
+    let infoDiv=document.getElementById("info");
+    infoDiv.innerHTML=
+    "👤 الاسم: "+name+
+    "<br>📏 المسافة: "+distance+" كم"+
+    "<br>⏱ الوقت: "+duration+" دقيقة"+
+    "<br>💰 السعر المتوقع: "+price+" جنيه";
+    infoDiv.classList.add("show");
+}
+
+/* تأثير البطاقات عند الفتح */
+window.addEventListener("load",()=>{
+    document.querySelectorAll(".card").forEach((c,i)=>{
+        setTimeout(()=>c.classList.add("show"), i*200);
+    });
+    setTimeout(()=>document.querySelector(".booking-form").classList.add("show"), 800);
+});
+
+/* فتح المواعيد عند الضغط */
+document.querySelectorAll(".card").forEach(card=>{
+    card.addEventListener("click", ()=>{
+        card.classList.toggle("active");
+    });
+});
+
+</script>
+</body>
+</html>
